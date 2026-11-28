@@ -17865,7 +17865,7 @@
       if (!usage) return '<p class="ktr-note">利用状況は未確認です。［接続を更新］で確認できます。</p>';
       if(usage.giftCredits){
         const m=usage.monthlyCredits,g=usage.giftCredits,n=x=>x==null?'未確認':String(x);
-        return '<p data-usage-plan>'+esc(workspace.usagePlanLabel(usage))+'</p>'+(usage.plan==='toolkit-welcome'?'': '<p data-usage-price>月額 '+n(usage.price?.monthlyJpy)+'円（税込）</p><p data-usage-monthly>月間クレジット：残り '+n(m?.remaining)+' / '+n(m?.limit)+'（利用済み '+n(m?.used)+'・確保中 '+n(m?.reserved)+'）</p><p>月間枠の更新：'+esc(workspace.usageResetText(usage))+'</p>')+'<p data-usage-gift>プレゼント分：残り '+n(g.remaining)+' / '+n(g.limit)+'（利用済み '+n(g.used)+'・確保中 '+n(g.reserved)+'）</p><p>プレゼント分は本人のみ・有効期限なし・一度限りです。月間枠から先に使います。自動課金はありません。</p>';
+        return '<p data-usage-plan>'+esc(workspace.usagePlanLabel(usage))+'</p>'+(usage.plan==='toolkit-welcome'?'': '<p data-usage-price>月額 '+n(usage.price?.monthlyJpy)+'円（税込）</p><p data-usage-monthly>月間クレジット：残り '+n(m?.remaining)+' / '+n(m?.limit)+'（利用済み '+n(m?.used)+'・確保中 '+n(m?.reserved)+'）</p><p>月間枠の更新：'+esc(workspace.usageResetText(usage))+'</p>')+'<p data-usage-gift>プレゼント分：残り '+n(g.remaining)+' / '+n(g.limit)+'（利用済み '+n(g.used)+'・確保中 '+n(g.reserved)+'）</p><p>プレゼント分はご本人が有効期限なしで使えます。初回の10クレジットは会員ごとに1回です。月間枠から先に使います。自動課金はありません。</p>';
       }
       const expired = workspace.usageExpired(usage), shared = sharedCredits(usage), creditCount = n => n == null ? '未確認' : String(n);
       const price = usage.version === 4 && Number.isSafeInteger(usage.price?.monthlyJpy) && usage.price.monthlyJpy >= 0 && usage.price.taxIncluded === true ? `<p data-usage-price>月額 ${usage.price.monthlyJpy.toLocaleString('ja-JP')}円（税込）</p>` : '';

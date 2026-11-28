@@ -5,6 +5,13 @@ const { KTReleaseView: V } = require('../src/release-view.js');
 const { loadToolkit } = require('./helpers/load-toolkit.js');
 const F = require('./helpers/release-workspace-fixture.js');
 const usage = (remaining = 97, reserved = 2, limit = 100) => ({ version: 3, plan: 'toolkit-light', yyyymm: '209910', resetsAt: '2099-10-31T15:00:00.000Z', timeZone: 'Asia/Tokyo', credits: { limit, used: limit - remaining - reserved, reserved, remaining } });
+test('追加付与があるときはプレゼントの残数を表示し、一度限りと案内しない', () => {
+  const counts = { limit: 40, used: 4, reserved: 0, remaining: 36 };
+  const raw = { ...bundledUsage(), giftCredits: counts, grantCredits: { ...counts, limit: 30, remaining: 26 }, monthlyCredits: counts };
+  const html = V.usageHtml(W.usageOf(raw));
+  assert.match(html,/プレゼント分：残り 36/);
+  assert.doesNotMatch(html,/一度限り/);
+});
 const disabled = (html, action) => / disabled/.test(html.match(new RegExp('<button[^>]*data-release-action="' + action + '"[^>]*>'))?.[0] || '');
 
 test('共通クレジットはサーバーの残数を使い、確保分を二重に引かず不明をゼロにしない', () => {
