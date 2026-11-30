@@ -188,7 +188,7 @@ function mountReleaseWorkspace(host, d) {
       await requireFeature(KTAiClient.FEATURE_PLANNER);
       if (input.businessContext && !supportsBusinessContext(input.businessContext)) throw new Error('業務理解からの相談にはAIサービスの更新が必要です。');
       const ctx=await requestContext('plan',input), recovery=await recoveryOptions('plan',ctx,input);
-      const r = await requestWithUsage('creation', () => client.plan({ ctx, ...recovery, signal: input.signal, deadlineMs: capability.limits?.deadlineMs?.[KTAiClient.FEATURE_PLANNER] }));
+      const r = await requestWithUsage('creation', () => client.plan({ ctx, ...recovery, signal: input.signal, deadlineMs: capability.limits?.features?.[KTAiClient.FEATURE_PLANNER]?.longPlanDeadlineMs ?? capability.limits?.deadlineMs?.[KTAiClient.FEATURE_PLANNER] }));
       if (capability.usage?.version === 4 && !usageTools.finalBundleAvailable(r)) throw Object.assign(new Error('最終案の利用記録を受け取れませんでした。接続先を確認してください。'), { code: 'CREDIT_BUNDLE_REQUIRED' });
       return { plan: r };
     },

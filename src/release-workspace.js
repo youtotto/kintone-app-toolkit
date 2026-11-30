@@ -338,7 +338,7 @@ const KTReleaseWorkspace = (() => {
       if (!available()) return false;
       const ticket = ++epoch;
       controller = new AbortController();
-      set({ phase, error: null });
+      set({ phase, error: null, planStartedAt: null });
       try { await work(controller.signal, () => ticket === epoch); return true; }
       catch (e) { if (ticket === epoch) {
         const error = errorOf(e);
@@ -648,7 +648,7 @@ const KTReleaseWorkspace = (() => {
         if (!live()) return;
         if (state.businessPlanContext) { const checked=await compareBusiness(state.businessPlanContext,signal); if (!live()) return; if (consultation().compare(state.businessPlanContext.freshness.source,checked.source).some(r=>r.status==='changed') || !consultation().equal(checked.preview.evidence.map(e=>({kind:e.kind,value:e.value,active:e.active})),state.businessPlanContext.freshness.preview.evidence.map(e=>({kind:e.kind,value:e.value,active:e.active}))) || checked.rows.some(r=>r.status==='unavailable'&&(state.businessPlanContext.snapshot?consultation().selectedRules(state.businessPlanContext).some(rule=>rule.evidenceRefs.some(ref=>state.businessPlanContext.snapshot.evidence.find(e=>e.evidenceId===ref.evidenceId)?.category===r.category)):r.comparison==='environment')) || String(fresh.revision?.preview)!==checked.preview.revision) { state.businessReviewRequired=true; throw Object.assign(new Error('相談後に設定が変わったか、照合できません。仮案を確認し直してください。'),{code:'BUSINESS_REVIEW_REQUIRED'}); } }
         base = fresh; restoredBaseline = null;
-        set({ progress: '変更の計画を作成しています。' });
+        set({ progress: '変更の計画を作成しています。', planStartedAt: Date.now() });
         const adoptedTarget = resolveConsultationTarget(state.adoptedTarget, fresh);
         const response = await services.plan({ proposal: clone(state.adopted), consultationTarget: adoptedTarget, requestTargets: requestTargets(), goal: state.goal, answers: clone(state.answers), requests: state.businessPlanRequests || changeRequests().map(m => m.text), businessPremises: state.businessPlanContext?.statements.filter(s=>s.kind==='current_operation'&&s.state==='recorded'&&!(state.businessPlanContext.attachmentExcludedIds||[]).includes(s.statementId)).map(s=>({statementId:s.statementId,text:s.text})) || [], version: state.version, base, signal });
         if (!live()) return;

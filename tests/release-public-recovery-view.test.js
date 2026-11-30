@@ -4,6 +4,12 @@ const { KTReleaseWorkspace } = require('../src/release-workspace.js');
 const { KTReleaseView } = require('../src/release-view.js');
 const { fixture, REQUEST, plan, deferred } = require('./helpers/release-workspace-fixture.js');
 const normal = html => String(html).replace(/<style>[\s\S]*?<\/style>/g, '');
+test('計画待ちの経過時間と長時間の案内を、生成中だけ表示する',()=>{
+  const f=fixture(KTReleaseWorkspace),state={...f.controller.getState(),phase:'building',planStartedAt:Date.now()-230000,plan:null};
+  const html=normal(KTReleaseView.render(state));
+  assert.match(html,/経過 3分50秒/);assert.match(html,/この画面を開いたまま/);
+  assert.doesNotMatch(normal(KTReleaseView.render({...state,phase:'idle'})),/data-plan-elapsed/);
+});
 const decode = value => String(value).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
 function hostOf() {
