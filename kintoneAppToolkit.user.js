@@ -7901,11 +7901,23 @@
         if (OPTION_TYPES.includes(type) && !options.length) return { unsupported: 'OPTIONS_MISSING', message: '選択肢が決まっていないため追加できません' };
         if (type === 'LINK' && !LINK_PROTOCOLS.includes(String(after.protocol || ''))) return { unsupported: 'LINK_PROTOCOL_UNKNOWN', message: 'リンクの種類（Web サイト / 電話番号 / メールアドレス）が決まっていないため追加できません' };
         const prop = { type, code: after.code, label: after.label, noLabel: false, required: !!after.required, ...(type === 'LINK' ? { protocol: after.protocol } : {}) };
+        const defaults = {};
+        if (after.defaultValue != null) {
+          if (OPTION_TYPES.includes(type)) {
+            const multi = ['MULTI_SELECT','CHECK_BOX'].includes(type);
+            const selected = multi ? after.defaultValue : [after.defaultValue];
+            if (!Array.isArray(selected) || selected.some(v => !options.includes(v) && !(v === '' && type === 'DROP_DOWN')))
+              return {unsupported:'INVALID_FIELD_DEFAULT',message:'「'+after.label+'」の初期値を選択肢から指定してください。'};
+          }
+          defaults.defaultValue = clone(after.defaultValue);
+        }
+        if (after.defaultNowValue != null) defaults.defaultNowValue = after.defaultNowValue;
+        Object.assign(prop,defaults);
         if (OPTION_TYPES.includes(type)) prop.options = Object.fromEntries(options.map((o, i) => [o, { label: o, index: String(i) }]));
         if (type === 'SINGLE_LINE_TEXT' || type === 'NUMBER') prop.unique = !!after.unique;
         return {
           payload: { properties: { [after.code]: prop } },
-          expect: { code: after.code, type, label: after.label, required: !!after.required, ...(OPTION_TYPES.includes(type) ? { options } : {}), ...(type === 'LINK' ? { protocol: after.protocol } : {}) },
+          expect: { ...defaults, code: after.code, type, label: after.label, required: !!after.required, ...(OPTION_TYPES.includes(type) ? { options } : {}), ...(type === 'LINK' ? { protocol: after.protocol } : {}) },
           summary: `＋ フィールド「${after.label}」（${after.code}・${type}${type === 'LINK' ? `・${({ WEB: 'Web サイト', CALL: '電話番号', MAIL: 'メール' })[after.protocol] || after.protocol}` : ''}${after.required ? '・必須' : ''}${options.length ? `・選択肢 ${options.length} 件` : ''}）`,
           temporaryId: after.temporaryId || null,
         };
@@ -7953,6 +7965,9 @@
           check('type', f.type === p.expect.type, p.expect.type, f.type);
           check('label', f.label === p.expect.label, p.expect.label, f.label);
           check('required', !!f.required === p.expect.required, p.expect.required, !!f.required);
+          for (const key of ['defaultValue','defaultNowValue']) {
+            if (Object.hasOwn(p.expect,key)) check(key,same(f[key],p.expect[key]),p.expect[key],f[key]);
+          }
           if (p.expect.protocol) check('protocol', f.protocol === p.expect.protocol, p.expect.protocol, f.protocol ?? null);
           if (p.expect.options) {
             const actual = Object.keys(f.options || {}).sort((a, b) => Number(f.options[a]?.index ?? 0) - Number(f.options[b]?.index ?? 0));
@@ -9415,7 +9430,7 @@
           if (type === 'ADD_FIELD') {
             const p = proposed.get(ref); if (!p) fail('FIELD_DEFINITION_MISSING', '新しいフィールドの定義がありません');
             const code = p.suggestedCode; if (!code || fields[code]) fail('FIELD_CODE_COLLISION', '新しいフィールドのコードが未指定か既に存在します');
-            const after = { code, label: p.label, type: p.type || s.fieldType, required: p.required ?? s.required ?? false, options: array(p.options).length ? p.options : array(s.options), protocol: p.protocol || s.protocol, temporaryId: p.temporaryId };
+            const after = { code, label: p.label, type: p.type || s.fieldType, required: p.required ?? s.required ?? false, options: array(p.options).length ? p.options : array(s.options), protocol: p.protocol || s.protocol, ...(p.defaultValue != null ? {defaultValue:clone(p.defaultValue)} : {}), ...(p.defaultNowValue != null ? {defaultNowValue:p.defaultNowValue} : {}), temporaryId: p.temporaryId };
             if (!after.label || typeof after.required !== 'boolean') fail('FIELD_DEFINITION_MISSING', 'フィールド名または必須の指定が不正です');
             if (input.requireFieldPlacement && !s.placement) fail('FIELD_PLACEMENT_MISSING', '新しいフィールドを配置する場所が指定されていません。');
             if (s.placement != null) {
@@ -17027,7 +17042,7 @@
     }
     function plan({ proposal: accepted, consultationTarget = null, requestTargets = [], answers = [], goal, requests = [], businessPremises = [], version, base }, dependencyTools = null) {
       const dependencies = dependencyContext(base, dependencyTools, consultationTarget);
-      return sizeCheck({ contextVersion: 'planner-1', releaseContract: 'release-workspace-1', clientCapabilities: ['longPlanWaitV1', 'formLayoutPlacement', 'subtableFieldPlacement', 'fieldMaintenance', 'scopedReadVerificationV1'], goal, app: appOf(base), facts: factsOf(base, dependencies, requestTargets, consultationTarget), dictionary: dictionaryOf(base),
+      return sizeCheck({ contextVersion: 'planner-1', releaseContract: 'release-workspace-1', clientCapabilities: ['fieldCreationDefaults', 'longPlanWaitV1', 'formLayoutPlacement', 'subtableFieldPlacement', 'fieldMaintenance', 'scopedReadVerificationV1'], goal, app: appOf(base), facts: factsOf(base, dependencies, requestTargets, consultationTarget), dictionary: dictionaryOf(base),
         coverage: coverageOf(base, dependencies), truncation: { applied: false, sections: [] }, decisions: planDecisions(answers), requirements: [], userRequests: clone(requests),
         ...(consultationTarget?.type === 'FILE' ? { subject: fileSubject(consultationTarget) } : {}),
         ...(businessPremises.length ? { businessPremises: clone(businessPremises) } : {}),

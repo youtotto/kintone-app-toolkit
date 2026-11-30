@@ -277,3 +277,8 @@ test('rollback sees references from sibling table columns rather than treating m
   const rb = await P.prepareRollback(e, p, { api: m.api }); assert.equal(rb.status, 'BLOCKED');
   assert.equal(rb.steps[0].reason, 'FIELD_REFERENCED'); assert.ok(m.st.fields.t.fields.new_field);
 });
+test('追加時に指定した初期値を送信・読み戻しの両方で確認する',async()=>{
+ const m=mock();const f={...definition(),type:'DROP_DOWN',options:['通常','限定'],defaultValue:'通常'};
+ const run=await prep(m,[operation()],[f]);assert.equal(run.status,'PREPARED');
+ const p=run.steps[0].prepared;assert.equal(p.payload.properties.new_field.defaultValue,'通常');assert.equal(p.expect.defaultValue,'通常');
+});

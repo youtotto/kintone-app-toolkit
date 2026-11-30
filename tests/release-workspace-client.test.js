@@ -185,7 +185,7 @@ test('配置対応の印と現在のフォームを仮案・計画へそのま�
   const base={appId:'310',data:{fields:{amount:{code:'amount',type:'NUMBER',label:'金額'},memo:{code:'memo',type:'MULTI_LINE_TEXT',label:'備考'}},layout},files:[]};
   const proposal={behaviors:[{id:'B1',text:'金額の右に請求番号を追加します。'}],assumptions:[],cannot:[],decisions:[],approach:{standard:[],js:[]}};
   const before=JSON.stringify(base);
-  const planCapabilities=['longPlanWaitV1','formLayoutPlacement','subtableFieldPlacement','fieldMaintenance','scopedReadVerificationV1'];
+  const planCapabilities=['fieldCreationDefaults','longPlanWaitV1','formLayoutPlacement','subtableFieldPlacement','fieldMaintenance','scopedReadVerificationV1'];
   const contexts=[ReleaseContext.proposal({text:'請求番号を追加',base}),ReleaseContext.plan({proposal,goal:'請求番号を追加',version:1,base})];
   for(const ctx of contexts){
     assert.deepEqual(ctx.clientCapabilities,ctx.contextVersion==='1'?['formLayoutPlacement','subtableFieldPlacement','fieldMaintenance','appExplanation']:planCapabilities);
